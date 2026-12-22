@@ -1,0 +1,64 @@
+
+/* Animate only the sky and local torchlight; the castle and perched dragon stay still. */
+img[src="/banner-dark.jpg"] ~ .portfolio-signal{
+  display:block;overflow:hidden;inset:0;pointer-events:none;isolation:isolate;z-index:3;
+}
+img[src="/banner-dark.jpg"] ~ .portfolio-signal::before{
+  content:"";position:absolute;inset:-4% -25% 51%;
+  background-image:url("/banner-dark.jpg");
+  background-position:100% 0%;
+  background-size:310% 270%;
+  background-repeat:no-repeat;
+  opacity:.42; mix-blend-mode:screen;filter:blur(.85px) saturate(.82);
+  mask-image:linear-gradient(to bottom,#0007 0%,#000 27%,#000b 55%,transparent 96%);
+  animation:castle-sky-passage 29s ease-in-out infinite alternate;
+}
+img[src="/banner-dark.jpg"] ~ .portfolio-signal > .portfolio-signal__trace{display:none}
+img[src="/banner-dark.jpg"] ~ .portfolio-signal > .portfolio-signal__sweep{
+  display:block;position:absolute;inset:0;transform:none;mix-blend-mode:screen;
+  background:
+    radial-gradient(ellipse 7% 15% at 24% 63%,#ff9a48a0 0%,#e54c172b 52%,transparent 100%),
+    radial-gradient(ellipse 5% 12% at 36% 46%,#ffc0718b 0%,#ea7b2b27 49%,transparent 100%),
+    radial-gradient(ellipse 7% 12% at 52% 72%,#fb8c3f66 0%,#ff652221 48%,transparent 100%);
+  opacity:.72;animation:castle-torchlight 4.6s ease-in-out infinite;
+}
+img[src="/banner-dark.jpg"] ~ .portfolio-signal::after{
+  content:"";position:absolute;inset:-3% 0 0;
+  background:
+   radial-gradient(circle at 25% 58%,#ffd28cdd 0 1px,transparent 2px),
+   radial-gradient(circle at 29% 64%,#ff7d34c0 0 1px,transparent 2px),
+   radial-gradient(circle at 34% 61%,#ffbe74cf 0 1px,transparent 2px),
+   radial-gradient(circle at 31% 72%,#f9784088 0 1px,transparent 2px),
+   radial-gradient(circle at 48% 67%,#ffb364a0 0 1px,transparent 2px),
+   radial-gradient(circle at 52% 74%,#ff9844bb 0 1px,transparent 2px);
+  filter:drop-shadow(0 0 3px #ff6339);
+  animation:castle-rising-embers 6.8s linear infinite;
+}
+@keyframes castle-sky-passage{
+  from{transform:translateX(-10%) scale(1.02);opacity:.24}
+  to{transform:translateX(12%) scale(1.11);opacity:.46}
+}
+@keyframes castle-torchlight{
+  0%,100%{opacity:.63}
+  17%{opacity:.78}
+  26%{opacity:.48}
+  41%{opacity:.88}
+  60%{opacity:.57}
+  78%{opacity:.73}
+  86%{opacity:.51}
+}
+@keyframes castle-rising-embers{
+  0%{transform:translate3d(-1%,13%,0);opacity:0}
+  25%{opacity:.7}
+  60%{opacity:.37}
+  100%{transform:translate3d(6%,-19%,0);opacity:0}
+}
+html.dragon-prep .portfolio-signal{visibility:hidden}
+@media (prefers-reduced-motion:reduce){
+  img[src="/banner-dark.jpg"] ~ .portfolio-signal::before,
+  img[src="/banner-dark.jpg"] ~ .portfolio-signal::after,
+  img[src="/banner-dark.jpg"] ~ .portfolio-signal > .portfolio-signal__sweep{animation:none}
+  img[src="/banner-dark.jpg"] ~ .portfolio-signal::after{display:none}
+  img[src="/banner-dark.jpg"] ~ .portfolio-signal::before{opacity:.19}
+}
+

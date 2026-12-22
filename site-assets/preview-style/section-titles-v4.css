@@ -1,0 +1,58 @@
+/* The footer signature's paired rules, uppercase Geist, and 0.2em tracking. */
+:is(#experience, #projects, #skills, #education) > div > h2,
+#github-activity-title,
+#experience-timeline-title {
+  --signature-rule: #e4e4e7;
+  position: relative;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  padding-inline: 1.75rem;
+  color: #52525b; /* More contrast than the small footer signature. */
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: clamp(1.25rem, 1.14rem + 0.68vw, 1.625rem);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+:is(.dark, [data-theme="dark"]) :is(#experience, #projects, #skills, #education) > div > h2,
+:is(.dark, [data-theme="dark"]) :is(#github-activity-title, #experience-timeline-title) {
+  --signature-rule: #27272a;
+  color: #a1a1aa;
+}
+:is(#experience, #projects, #skills, #education) > div > h2::before,
+:is(#experience, #projects, #skills, #education) > div > h2::after,
+:is(#github-activity-title, #experience-timeline-title)::before,
+:is(#github-activity-title, #experience-timeline-title)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 1rem;
+  block-size: 1px;
+  background: var(--signature-rule);
+  pointer-events: none;
+}
+:is(#experience, #projects, #skills, #education) > div > h2::before,
+:is(#github-activity-title, #experience-timeline-title)::before { inset-inline-start: 0; }
+:is(#experience, #projects, #skills, #education) > div > h2::after,
+:is(#github-activity-title, #experience-timeline-title)::after { inset-inline-end: 0; }
+#experience-timeline-title { font-size: clamp(1.125rem, 1.03rem + 0.45vw, 1.375rem); white-space: normal; }
+#github > div > div:has(> #github-activity-title) { flex-direction: column; gap: 0.25rem; }
+#github-activity-title + p { text-align: center; }
+
+.section-caption {
+  margin: 0.3rem auto 0.15rem;
+  max-inline-size: 34rem;
+  padding-inline: 0.5rem;
+  color: #52525b;
+  font-size: 0.875rem;
+  font-style: italic;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}
+:is(.dark, [data-theme="dark"]) .section-caption { color: #a1a1aa; }
+#github .section-caption { margin-block: 0; }

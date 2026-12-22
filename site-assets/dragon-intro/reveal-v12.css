@@ -1,0 +1,73 @@
+/* The fantasy scene stays readable in either site theme. */
+#dragon-perch{position:absolute;inset:0;z-index:7;overflow:hidden;color:#f6dba6;background:#111521;isolation:isolate;pointer-events:none}
+#dragon-perch .dragon-landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#dragon-perch .dragon-roost{position:absolute;z-index:2;width:clamp(78px,16%,130px);height:auto;right:18%;bottom:25%;color:#cf8740;filter:drop-shadow(0 3px 2px #09070b) drop-shadow(0 0 12px #ff8f3344)}
+#dragon-perch .dragon-ember{animation:dragon-breathe 3.8s ease-in-out infinite}
+#dragon-replay{position:absolute;z-index:24;top:.65rem;right:.65rem;pointer-events:auto;border:1px solid #f7cb8588;border-radius:5px;background:#151723;color:#ffe8b9;font-size:.72rem;line-height:1.2;padding:.36rem .52rem;cursor:pointer}
+#dragon-replay:focus-visible,#dragon-skip:focus-visible{outline:2px solid #ffda92;outline-offset:3px}
+#dragon-reveal{position:fixed;z-index:2147483000;inset:0;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at 49% 65%,#2c1722a8 0%,#10142455 40%,transparent 74%);color:#ffd68b;animation:dragon-veil 2s ease both}
+#dragon-reveal .dragon-flight{position:absolute;left:50%;top:50%;width:clamp(88px,19vw,150px);overflow:visible;transform-origin:55% 50%;animation:dragon-ascent 1.86s linear both;filter:drop-shadow(0 4px 10px #2f1010c0)}
+#dragon-reveal .dragon-wing{transform-origin:48% 55%;animation:dragon-flap .27s ease-in-out 6 alternate}
+#dragon-reveal .dragon-fire{transform-origin:75% 38%;animation:dragon-flame .39s ease-out 4;opacity:0}
+#dragon-reveal .dragon-word{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);color:#ffe4aa;font:600 clamp(.72rem,2.4vw,.92rem)/1.3 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 2px 12px #10070d,0 0 18px #db5925;border-bottom:1px solid #ffaf658c;padding:.4em 1em;animation:dragon-word .34s ease both}
+#dragon-skip{position:absolute;pointer-events:auto;top:1rem;right:1rem;border:1px solid #e3ba7a;background:#141722;color:#ffe4af;border-radius:5px;padding:.5rem .75rem;cursor:pointer;font:600 .78rem system-ui}
+html.dragon-prep #projects,html.dragon-prep #experience,html.dragon-prep h1,html.dragon-prep [data-dragon-target]{animation:dragon-uncover .36s var(--dragon-wait,1050ms) both}
+html.dragon-prep #projects{--dragon-wait:220ms}
+html.dragon-prep #experience{--dragon-wait:530ms}
+html.dragon-prep h1{--dragon-wait:1140ms}
+html.dragon-prep [data-dragon-target]{--dragon-wait:840ms}
+html.dragon-prep img[src="/banner-dark.jpg"]{animation:dragon-uncover .28s 1650ms both}
+html.dragon-prep #dragon-perch,html.dragon-prep #dragon-replay{animation:dragon-uncover .34s 1660ms both}
+@keyframes dragon-uncover{0%{opacity:0}100%{opacity:1}}
+@keyframes dragon-breathe{50%{opacity:.42}}
+@keyframes dragon-flap{from{transform:scaleY(.75) rotate(-8deg)}to{transform:scaleY(1.11) rotate(5deg)}}
+@keyframes dragon-flame{0%,100%{opacity:0;transform:scale(.1)}42%{opacity:1;transform:scale(1)}}
+@keyframes dragon-word{0%{opacity:0;filter:blur(4px)}25%,77%{opacity:1;filter:blur(0)}100%{opacity:0}}
+@keyframes dragon-ascent{0%{transform:translate(-65%,230%) rotate(-18deg) scale(.66);opacity:0}12%{transform:translate(-40%,181%) rotate(-20deg);opacity:1}32%{transform:translate(-88%,75%) rotate(-26deg)}55%{transform:translate(-16%,-48%) rotate(-12deg)}80%{transform:translate(-70%,-125%) rotate(-15deg)}99%,100%{transform:translate(24%,-225%) rotate(6deg) scale(.7);opacity:0}}
+@keyframes dragon-veil{0%,78%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#dragon-perch *,#dragon-reveal:not(.dragon-replay-active) *,html.dragon-prep #projects,html.dragon-prep #experience,html.dragon-prep h1,html.dragon-prep [data-dragon-target],html.dragon-prep img[src="/banner-dark.jpg"],html.dragon-prep #dragon-perch,html.dragon-prep #dragon-replay{animation:none!important}#dragon-reveal:not(.dragon-replay-active){display:none}}
+
+html.dragon-prep .portfolio-signal{visibility:hidden}
+@keyframes dragon-ascent{
+0%{left:40%;top:84%;transform:translate(-50%,-50%) rotate(-19deg) scale(.72);opacity:0}
+12%{left:48%;top:75%;transform:translate(-50%,-50%) rotate(-20deg);opacity:1}
+32%{left:41%;top:60%;transform:translate(-50%,-50%) rotate(-26deg)}
+56%{left:57%;top:43%;transform:translate(-50%,-50%) rotate(-12deg)}
+79%{left:51%;top:26%;transform:translate(-50%,-50%) rotate(-15deg)}
+96%{left:var(--dragon-dock-left,65vw);top:var(--dragon-dock-top,12vh);transform:translate(-50%,-50%) rotate(4deg) scale(.76);opacity:.95}
+100%{left:var(--dragon-dock-left,65vw);top:var(--dragon-dock-top,12vh);transform:translate(-50%,-50%) rotate(4deg) scale(.76);opacity:0}
+}
+
+/* Twelve-second, bottom-to-top review cut. */
+#dragon-reveal{animation-duration:12s;background:radial-gradient(ellipse at 50% 50%,#1b132828 0%,transparent 68%)}
+#dragon-reveal .dragon-flight{animation-duration:11.7s}
+#dragon-reveal .dragon-wing{animation-iteration-count:42}
+#dragon-reveal .dragon-fire{animation:none}
+#dragon-reveal .dragon-word{top:75%;padding:.5em 1.05em;background:#151722ed;border-radius:.25rem;border:1px solid #d99953;animation:dragon-word 1.42s ease both}
+#dragon-reveal .dragon-burst{animation:dragon-flame .72s ease-out 1}
+html.dragon-prep #education,html.dragon-prep #skills,html.dragon-prep #github{animation:dragon-uncover .56s var(--dragon-wait) both}
+html.dragon-prep #education{--dragon-wait:250ms}
+html.dragon-prep #skills{--dragon-wait:1820ms}
+html.dragon-prep #github{--dragon-wait:3410ms}
+html.dragon-prep #projects{--dragon-wait:5020ms}
+html.dragon-prep #experience{--dragon-wait:6660ms}
+html.dragon-prep [data-dragon-target]{--dragon-wait:8300ms}
+html.dragon-prep h1{--dragon-wait:9880ms}
+html.dragon-prep img[src="/banner-dark.jpg"],html.dragon-prep #dragon-perch,html.dragon-prep #dragon-replay{animation-delay:11250ms;animation-duration:.44s}
+@media(prefers-reduced-motion:reduce){html.dragon-prep #education,html.dragon-prep #skills,html.dragon-prep #github{animation:none!important}}
+
+
+/* The night artwork is now the actual hero image; retire the old trace layer. */
+img[src="/banner-dark.jpg"] ~ .portfolio-signal{display:none}
+
+#dragon-reveal .dragon-flight{width:clamp(105px,22vw,190px);filter:drop-shadow(0 0 12px #ff884898)}
+#dragon-reveal .dragon-burst{animation:dragon-flame .93s ease-out 1}
+#dragon-reveal.dragon-prerendered .dragon-fire{animation:dragon-flame 1.58s ease-out 7;animation-delay:.2s}
+#dragon-reveal.dragon-prerendered .dragon-word{animation-delay:var(--stage)}
+#dragon-reveal.dragon-prerendered{animation:dragon-prerender-overlay 12s linear forwards}
+@keyframes dragon-prerender-overlay{0%,95%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+
+#dragon-replay.dragon-replay-sticky{position:absolute;top:.7rem;right:.7rem;z-index:70;min-height:30px;display:inline-flex;align-items:center;text-decoration:none}
+@media(min-width:768px){#dragon-replay.dragon-replay-sticky{right:calc(30% + .7rem)}}
+html.dragon-prep #dragon-replay.dragon-replay-sticky{animation:none}
+@media(prefers-reduced-motion:reduce){html.dragon-manual #dragon-reveal.dragon-replay-active{display:grid}}
