@@ -9,23 +9,29 @@ function parseGitHubCalendar(html) {
  for(const m of html.matchAll(/<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>\s*([\d,]+|No)\s+contributions?\b/gi)) {
    counts.set(m[1], m[2].toLowerCase()==="no"?0:Number(m[2].replace(/,/g,"")));
  }
- const columns=new Map(); let total=0, matched=0;
+ const columns=new Map(), seen=new Set(); let total=0, matched=0;
  for(const m of html.matchAll(/<td\b[^>]*>/gi)){
    const tag=m[0], date=tag.match(/\bdata-date="(\d{4}-\d{2}-\d{2})"/)?.[1], id=tag.match(/\bid="(contribution-day-component-\d+-(\d+))"/);
    if(!date||!id)continue;
    const c=counts.get(id[1]), level=tag.match(/\bdata-level="(\d+)"/)?.[1];
-   if(c===undefined&&level!=="0")throw new Error("Unknown contribution count");
+   if(c===undefined||!Number.isSafeInteger(c)||c<0||!(/^[0-4]$/).test(level??'')||seen.has(date)||(c===0)!==(level==='0'))throw new Error("Invalid GitHub contribution cell");
+   seen.add(date);
    if(c!==undefined)matched++;
    const v=c??0,col=Number(id[2]);total+=v;
    if(!columns.has(col))columns.set(col,[]);
-   columns.get(col).push({date,contributionCount:v});
+   columns.get(col).push({date,contributionCount:v,level:Number(level)});
  }
- if(columns.size<48||columns.size>54||matched<250)throw new Error("Unexpected calendar layout");
+ if(columns.size<52||columns.size>54||matched<365||matched>372)throw new Error("Unexpected calendar layout");
  const weeks=[...columns].sort(([a],[b])=>a-b).map(([,contributionDays])=>({contributionDays:contributionDays.sort((a,b)=>a.date.localeCompare(b.date))}));
  const months=[];let previous="";
  for(const {contributionDays} of weeks){const date=contributionDays[0].date;let month=date.slice(0,7);if(month!==previous){months.push({name:new Intl.DateTimeFormat("en",{month:"short",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"))});previous=month;}}
  const rawTotal=html.match(/([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year/i)?.[1];
- return {weeks,months,totalContributions:rawTotal?Number(rawTotal.replace(/,/g,"")):total};
+ const days=weeks.flatMap(w=>w.contributionDays);
+ for(let i=1;i<days.length;i++)if(Date.parse(days[i].date)-Date.parse(days[i-1].date)!==86400000)throw new Error("Non-contiguous GitHub calendar");
+ for(const w of weeks)if(w.contributionDays.some(d=>new Date(d.date+"T00:00:00Z").getUTCDay()!==new Date(w.contributionDays[0].date+"T00:00:00Z").getUTCDay()+w.contributionDays.indexOf(d)))throw new Error("Invalid GitHub week");
+ if(rawTotal&&Number(rawTotal.replace(/,/g,""))!==total)throw new Error("GitHub total differs from daily cells");
+ if(Date.now()-Date.parse(days.at(-1).date)>3*86400000)throw new Error("Stale GitHub calendar");
+ return {weeks,months,totalContributions:total};
 }
 function asset(path, opts={}) {
  const item=Object.hasOwn(assets,path)&&assets[path]; if(!item)return null;
@@ -35,38 +41,13 @@ function asset(path, opts={}) {
  const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)); const body=packed?new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")):bytes;
  return new Response(body,{headers,status:opts.status??200});
 }
-function parsePublicFeed(data) {
- const days=data.contributions;
- if(!Array.isArray(days)||days.length<350||days.length>380)throw new Error("Unexpected public feed");
- const seen=new Set(), weeks=[], months=[];
- let previous="", total=0;
- for(let i=0;i<days.length;i+=7){
-   const contributionDays=days.slice(i,i+7).map(x=>{
-     if(!x||typeof x.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||seen.has(x.date)||!Number.isSafeInteger(x.count)||x.count<0)throw new Error("Invalid calendar row");
-     seen.add(x.date);total+=x.count;return {date:x.date,contributionCount:x.count};
-   });
-   const d=contributionDays[0].date, month=d.slice(0,7);
-   if(month!==previous){months.push({name:new Intl.DateTimeFormat("en",{month:"short",timeZone:"UTC"}).format(new Date(d+"T00:00:00Z"))});previous=month}
-   weeks.push({contributionDays});
- }
- const latest=days.at(-1).date;
- if(Date.now()-Date.parse(latest)>3*86_400_000)throw new Error("Stale public feed");
- return {weeks,months,totalContributions:Number.isSafeInteger(data.total?.lastYear)?data.total.lastYear:total};
-}
 async function updateCalendar() {
- try{
-   const res=await fetch(githubProfile,{headers:{"Accept":"text/html","User-Agent":"Mozilla/5.0 (MaazPortfolioPreview)"},signal:AbortSignal.timeout(5500),redirect:"error"});
-   if(!res.ok)throw new Error("GitHub HTTP "+res.status);
-   const calendar=parseGitHubCalendar(await res.text());
-   return {calendar,source:"public",provider:"github",fetchedAt:new Date().toISOString()};
- }catch(error){console.warn("Direct public GitHub calendar:",error instanceof Error?error.message:"unavailable");}
- // Fetch only Maaz's public contributions. No visitor data or GitHub token is sent.
- const res=await fetch("https://github-contributions-api.jogruber.de/v4/Ansari-Maaz?y=last",{headers:{"Accept":"application/json"},signal:AbortSignal.timeout(4500),redirect:"error"});
- if(!res.ok){console.warn("Public calendar feed HTTP",res.status);throw new Error("Public calendar unavailable");}
- return {calendar:parsePublicFeed(await res.json()),source:"public",provider:"public-feed",fetchedAt:new Date().toISOString()};
+ const res=await fetch(githubProfile,{headers:{"Accept":"text/html","User-Agent":"Mozilla/5.0 (MaazPortfolio)","Cache-Control":"no-cache"},signal:AbortSignal.timeout(10000),redirect:"error"});
+ if(!res.ok)throw new Error("GitHub HTTP "+res.status);
+ return {calendar:parseGitHubCalendar(await res.text()),source:"public",provider:"github",fetchedAt:new Date().toISOString()};
 }
 async function calendarResponse(url,ctx) {
- const cacheReq=new Request(url.origin+"/__cache/portfolio-github-calendar-v2");
+ const cacheReq=new Request(url.origin+"/__cache/portfolio-github-calendar-v3");
  const cache=typeof caches!=="undefined"?caches.default:null;
  const hit=cache?await cache.match(cacheReq).catch(()=>null):null;
  if(hit)return Response.json(await hit.json(),{headers:noStore});
@@ -76,7 +57,8 @@ async function calendarResponse(url,ctx) {
    const data=await inFlight;
    if(cache&&ctx.waitUntil)ctx.waitUntil(cache.put(cacheReq,Response.json(data,{headers:{"cache-control":"max-age=52"}})).catch(()=>{}));
    return Response.json(data,{headers:noStore});
- }catch{
+ }catch(error){
+   console.warn('GitHub calendar refresh failed:',error instanceof Error?error.message:'unavailable');
    if(lastGood)return Response.json({...lastGood,source:"snapshot"},{headers:noStore});
    const backup=asset("/data/github.json");
    if(backup)return Response.json(await backup.json(),{headers:noStore});
