@@ -1,0 +1,11 @@
+{
+  "name": "maaz-portfolio-next",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check api/github-calendar.js"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

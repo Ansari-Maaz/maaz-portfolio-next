@@ -1,0 +1,84 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "site-assets",
+  "buildCommand": "",
+  "installCommand": "",
+  "routes": [
+    {
+      "src": "^/dragon-intro/replay\\.html$",
+      "status": 302,
+      "headers": {
+        "Location": "/spider-intro/replay.html"
+      }
+    },
+    {
+      "src": "^/banner-dark\\.jpg$",
+      "dest": "/spider-intro/midtown-after-rain.webp"
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "header",
+          "key": "RSC",
+          "value": "1"
+        }
+      ],
+      "dest": "/index.txt",
+      "headers": {
+        "content-type": "text/x-component; charset=utf-8",
+        "vary": "RSC"
+      }
+    },
+    {
+      "src": "^/$",
+      "has": [
+        {
+          "type": "query",
+          "key": "intro",
+          "value": "1"
+        }
+      ],
+      "dest": "/spider-intro/replay.html"
+    },
+    {
+      "src": "^/(contact|experience|projects(?:/[a-z0-9-]+)?)/?$",
+      "has": [
+        {
+          "type": "header",
+          "key": "RSC",
+          "value": "1"
+        }
+      ],
+      "dest": "/$1/index.txt",
+      "headers": {
+        "content-type": "text/x-component; charset=utf-8",
+        "vary": "RSC"
+      }
+    },
+    {
+      "src": "^/(?!robots\\.txt$).*\\.txt$",
+      "headers": {
+        "content-type": "text/x-component; charset=utf-8"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/$",
+      "dest": "/index.html"
+    },
+    {
+      "src": "^/(contact|experience|projects(?:/[a-z0-9-]+)?)/?$",
+      "dest": "/$1/index.html"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/.*",
+      "status": 404,
+      "dest": "/404/index.html"
+    }
+  ]
+}
