@@ -56,3 +56,38 @@
 }
 :is(.dark, [data-theme="dark"]) .section-caption { color: #a1a1aa; }
 #github .section-caption { margin-block: 0; }
+
+/* Wider desktop reading column. Keep the banner, profile, guides, index,
+   replay control and all route content aligned to the same responsive edges. */
+@media (min-width: 1024px) {
+  :root {
+    --portfolio-side-gutter: max(22%, calc((100% - 1120px) / 2));
+  }
+  [class~="left-[30%]"], [class~="md:left-[30%]"] {
+    left: var(--portfolio-side-gutter);
+  }
+  [class~="right-[30%]"], [class~="md:right-[30%]"] {
+    right: var(--portfolio-side-gutter);
+  }
+  [class~="md:ml-[30%]"] {
+    margin-left: var(--portfolio-side-gutter);
+  }
+  [class~="md:mr-[30%]"] {
+    margin-right: var(--portfolio-side-gutter);
+  }
+  /* The four tiny registration marks are positioned using inline styles. */
+  [class~="md:block"][style*="left:30%"],
+  [class~="md:block"][style*="left: 30%"] {
+    left: var(--portfolio-side-gutter) !important;
+  }
+  [class~="md:block"][style*="right:30%"],
+  [class~="md:block"][style*="right: 30%"] {
+    right: var(--portfolio-side-gutter) !important;
+  }
+  nav[class~="left-[calc(69%+32px)]"] {
+    left: calc(100% - var(--portfolio-side-gutter) + 16px);
+  }
+  #dragon-replay.dragon-replay-sticky {
+    right: calc(var(--portfolio-side-gutter) + .7rem);
+  }
+}
