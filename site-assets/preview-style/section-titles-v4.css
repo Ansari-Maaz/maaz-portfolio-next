@@ -91,3 +91,22 @@
     right: calc(var(--portfolio-side-gutter) + .7rem);
   }
 }
+
+/* Give the desktop section index comparable visual weight to the wider page. */
+@media (min-width: 1024px) {
+  nav[class~="left-[calc(69%+32px)]"] {
+    gap: 0.875rem;
+    margin-top: 0.75rem;
+  }
+  nav[class~="left-[calc(69%+32px)]"] > h3 {
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  nav[class~="left-[calc(69%+32px)]"] > a {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    min-height: 1.5rem;
+    letter-spacing: 0.035em;
+    gap: 0.625rem;
+  }
+}
